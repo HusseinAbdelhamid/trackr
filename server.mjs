@@ -1,4 +1,3 @@
-import { error } from "node:console";
 import http from "node:http"
 
 const applications = [{ id: 1, company: "Acme", role: "Junior backend dev", status: "applied" },];
@@ -18,7 +17,7 @@ const server = http.createServer((req, res) => {
     }
 
     if (req.method === "GET" && req.url === "/applications") {
-        res.writeHead(200);
+        res.writeHead(200, { "Content-type": "application/json" });
         res.end(JSON.stringify(applications));
         return;
     }
@@ -27,7 +26,7 @@ const server = http.createServer((req, res) => {
         let body = "";
         req.on("data", (chunk) => (body += chunk));
 
-        req.on("data", () => {
+        req.on("end", () => {
             let data;
 
             try {
@@ -52,8 +51,8 @@ const server = http.createServer((req, res) => {
 
             const newApplication = {
                 id: nextId++,
-                company: data.company,
-                role: data.role,
+                company: data.company.trim(),
+                role: data.role.trim(),
                 status: "applied",
             };
             applications.push(newApplication);
@@ -67,7 +66,7 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    res.writeHead(404);
+    res.writeHead(404, { "Content-type": "application/json" });
     res.end(JSON.stringify({ error: "Not found" }));
     return;
 
