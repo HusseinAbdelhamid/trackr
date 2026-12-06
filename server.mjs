@@ -1,4 +1,4 @@
-import http from "node:http"
+import http from "node:http";
 
 const applications = [{ id: 1, company: "Acme", role: "Junior backend dev", status: "applied" },];
 let nextId = 2;
