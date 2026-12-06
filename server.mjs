@@ -45,7 +45,7 @@ const server = http.createServer((req, res) => {
             }
 
             if (!isNonEmptyString(data.company) || !isNonEmptyString(data.role)) {
-                sendJson(res, 400, { error: "Missing role/company" });
+                sendJson(res, 400, { error: "Company and role must be non-empty strings" });
                 return;
             }
 
