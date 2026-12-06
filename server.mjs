@@ -1,3 +1,4 @@
+import { error } from "node:console";
 import http from "node:http"
 
 const applications = [{ id: 1, company: "Acme", role: "Junior backend dev", status: "applied" },];
@@ -7,18 +8,21 @@ function isNonEmptyString(val) {
     return typeof val === "string" && val.trim() !== "";
 }
 
+function sendJson(res, status, data) {
+    res.writeHead(status, { "Content-type": "application/json" });
+    res.end(JSON.stringify(data));
+}
+
 const server = http.createServer((req, res) => {
     console.log(`${req.method} ${req.url}`);
 
     if (req.method === "GET" && req.url === "/health") {
-        res.writeHead(200, { "Content-type": "application/json" });
-        res.end(JSON.stringify({ ok: true }));
+        sendJson(res, 200, { ok: true });
         return;
     }
 
     if (req.method === "GET" && req.url === "/applications") {
-        res.writeHead(200, { "Content-type": "application/json" });
-        res.end(JSON.stringify(applications));
+        sendJson(res, 200, applications);
         return;
     }
 
@@ -32,20 +36,17 @@ const server = http.createServer((req, res) => {
             try {
                 data = JSON.parse(body);
             } catch {
-                res.writeHead(400, { "Content-type": "application/json" });
-                res.end(JSON.stringify({ error: "Invalid JSON" }));
+                sendJson(res, 400, { error: "Invalid json" });
                 return;
             }
 
             if (typeof data !== "object" || data === null || Array.isArray(data)) {
-                res.writeHead(400, { "Content-Type": "application/json" });
-                res.end(JSON.stringify({ error: "Body must be a JSON object" }));
+                sendJson(res, 400, { error: "Body must be a JSON object" });
                 return;
             }
 
             if (!isNonEmptyString(data.company) || !isNonEmptyString(data.role)) {
-                res.writeHead(400, { "Content-Type": "application/json" });
-                res.end(JSON.stringify({ error: "Missing role/company" }));
+                sendJson(res, 400, { error: "Missing role/company" });
                 return;
             }
 
@@ -57,17 +58,14 @@ const server = http.createServer((req, res) => {
             };
             applications.push(newApplication);
 
-            res.writeHead(201, { "Content-Type": "application/json" });
-            res.end(JSON.stringify(newApplication));
-
+            sendJson(res, 201, newApplication);
 
         });
 
         return;
     }
 
-    res.writeHead(404, { "Content-type": "application/json" });
-    res.end(JSON.stringify({ error: "Not found" }));
+    sendJson(res, 404, { error: "Not found" });
     return;
 
 });
